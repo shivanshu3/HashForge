@@ -2,7 +2,7 @@ import path from "path";
 import readline from "readline/promises";
 import { stdin as input, stdout as output } from "process";
 
-import { Algorithm, compareDirectories, scanDuplicates, SUPPORTED_ALGORITHMS } from "./tools.js";
+import { Algorithm, compareDirectories, scanDuplicates, SUPPORTED_ALGORITHMS, CompareRow } from "./tools.js";
 
 const TOOL_DEFINITIONS = [
   {
@@ -138,7 +138,7 @@ const printCompareResult = (
   left: string,
   right: string,
   summary: { matched: number; mismatched: number; onlyLeft: number; onlyRight: number },
-  rows: { path: string; status: string; detail: string }[]
+  rows: CompareRow[]
 ) => {
   console.log(`\nResults for ${path.basename(left)} ↔ ${path.basename(right)}`);
   console.log("Summary:");
@@ -146,12 +146,37 @@ const printCompareResult = (
   console.log(`  Mismatches:  ${summary.mismatched}`);
   console.log(`  Only left:   ${summary.onlyLeft}`);
   console.log(`  Only right:  ${summary.onlyRight}`);
-  if (rows.length) {
-    console.log("\nFiles (first 10):");
-    rows.slice(0, 10).forEach((row) => {
-      console.log(`  ${row.path} — ${row.status} (${row.detail})`);
+
+  const mismatchRows = rows.filter((row) => row.status === "Mismatch");
+  const leftOnlyRows = rows.filter((row) => row.status === "Left only");
+  const rightOnlyRows = rows.filter((row) => row.status === "Right only");
+
+  const printSection = (heading: string, entries: CompareRow[], includeHash?: "left" | "right") => {
+    if (!entries.length) {
+      return;
+    }
+    console.log(`\n${heading}`);
+    entries.forEach((row) => {
+      const hashInfo =
+        includeHash === "left"
+          ? row.leftHash
+            ? ` hash: ${row.leftHash}`
+            : ""
+          : includeHash === "right"
+          ? row.rightHash
+            ? ` hash: ${row.rightHash}`
+            : ""
+          : "";
+      const detailText = includeHash ? "" : row.detail;
+      console.log(
+        `  ${row.path}${hashInfo}${detailText ? ` — ${detailText}` : ""}`
+      );
     });
-  }
+  };
+
+  printSection("Mismatched files:", mismatchRows);
+  printSection("Only in left:", leftOnlyRows, "left");
+  printSection("Only in right:", rightOnlyRows, "right");
 };
 
 const printDuplicateResult = (

@@ -10,6 +10,8 @@ export interface CompareRow {
   path: string;
   status: "Match" | "Mismatch" | "Left only" | "Right only";
   detail: string;
+  leftHash?: string;
+  rightHash?: string;
 }
 
 export interface CompareSummary {
@@ -114,18 +116,20 @@ export async function compareDirectories(
       }
     } else if (leftHash) {
       summary.onlyLeft += 1;
-      rows.push({
-        path: key,
-        status: "Left only",
-        detail: "Only present in left folder",
-      });
+        rows.push({
+          path: key,
+          status: "Left only",
+          detail: "",
+          leftHash,
+        });
     } else {
       summary.onlyRight += 1;
-      rows.push({
-        path: key,
-        status: "Right only",
-        detail: "Only present in right folder",
-      });
+        rows.push({
+          path: key,
+          status: "Right only",
+          detail: "",
+          rightHash,
+        });
     }
   }
 
