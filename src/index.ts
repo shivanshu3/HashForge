@@ -17,20 +17,12 @@ const TOOL_DEFINITIONS = [
   },
 ] as const;
 
-const QUESTION_TIMEOUT_MS = 60_000;
-
 const rl = readline.createInterface({ input, output, terminal: true });
 
 const ask = async (question: string): Promise<string> => {
-  const timer = setTimeout(() => {
-    rl.write("\nTimed out waiting for input. Aborting.\n");
-    rl.close();
-    process.exit(1);
-  }, QUESTION_TIMEOUT_MS);
   try {
     return await rl.question(question);
   } finally {
-    clearTimeout(timer);
   }
 };
 
