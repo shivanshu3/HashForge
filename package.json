@@ -1,0 +1,24 @@
+{
+  "name": "toolbox",
+  "version": "0.1.0",
+  "description": "Terminal toolbox for comparing directories via a simple interactive CLI.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "test": "jest --runInBand"
+  },
+  "keywords": ["cli", "toolbox"],
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@types/jest": "^29.5.5",
+    "@types/node": "^20.9.7",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.6.0"
+  }
+}
